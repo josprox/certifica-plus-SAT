@@ -1,11 +1,11 @@
 {
-    "name": "sat_certifica",
-    "short_name": "sat_certifica",
+    "name": "Certifica local",
+    "short_name": "Certifica local",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Solicitudes de e.firma y sellos digitales en tu dispositivo.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
