@@ -34,6 +34,7 @@ class LocalServices {
       await compute(checkIdentity, request);
     }
   }
+
   Future<Outputs> generate(Job request) => compute(process, request);
   Future<void> open(Portal site) => site.open();
 }

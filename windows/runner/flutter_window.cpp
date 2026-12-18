@@ -1,4 +1,5 @@
 #include "flutter_window.h"
+#include "internet_explorer.h"
 
 #include <optional>
 
@@ -25,6 +26,25 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  using Value = flutter::EncodableValue;
+  browser_channel_ = std::make_unique<flutter::MethodChannel<Value>>(
+      flutter_controller_->engine()->messenger(), "certifica/windows_browser",
+      &flutter::StandardMethodCodec::GetInstance());
+  browser_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<Value>& call,
+         std::unique_ptr<flutter::MethodResult<Value>> result) {
+        if (call.method_name() != "openBlank") {
+          result->NotImplemented();
+          return;
+        }
+        const HRESULT hr = OpenBlankInternetExplorer();
+        if (FAILED(hr)) {
+          result->Error("ie_unavailable", "Internet Explorer unavailable",
+                        Value(static_cast<int32_t>(hr)));
+          return;
+        }
+        result->Success();
+      });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -40,6 +60,10 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (browser_channel_) {
+    browser_channel_->SetMethodCallHandler(nullptr);
+    browser_channel_.reset();
+  }
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

@@ -9,6 +9,8 @@ La aplicación organiza las funciones en módulos. Los flujos con estado usan MV
 | main.dart | Iniciar la aplicación y registrar la licencia de Inter |
 | app/app.dart y theme.dart | Tema del sistema, alternancia claro/oscuro y reglas de diseño |
 | app/shell.dart y navigation.dart | Registro de destinos y navegación adaptable |
+| app/history_bar.dart | Controles de historial, navegador y tema compartidos con la barra de Windows |
+| app/window.dart, window_native.dart y window_stub.dart | Integración de la ventana de Windows y selección de la implementación compatible con web |
 | core/crypto y core/validators | Codificación de archivos, firmas y reglas sin widgets |
 | features/certifica/domain | Job, tipos de trámite y datos de sucursales |
 | features/certifica/application | Validar identidad, generar archivos y armar el respaldo ZIP |
@@ -18,6 +20,14 @@ La aplicación organiza las funciones en módulos. Los flujos con estado usan MV
 | features/verify | Vista y modelo de comprobación local |
 | features/help | Preguntas y enlaces oficiales |
 | shared | Componentes de presentación y ciclo de tareas en segundo plano |
+
+## Historial y atajos
+
+AppShell conserva la navegación y el tema al cambiar de módulo. Cada pantalla se muestra dentro del panel central. Para un trámite se usa onOpen y para un destino del menú se usa select. Reserva el Navigator raíz para diálogos que deben cubrir la aplicación. NavigationHistory guarda hasta 100 destinos, sin contraseñas, llaves ni resultados. Al visitar un destino nuevo se descartan los destinos posteriores.
+
+Los controles de la barra superior y Alt + ← o Alt + → llaman a las mismas acciones. El botón Atrás del sistema comparte la lógica. Dentro de un formulario, volver desde el segundo paso conserva los campos. Avanzar vuelve a validarlos. El historial no vuelve a generar archivos. Al confirmar la salida se descarta el modelo y una visita posterior abre un formulario vacío.
+
+Solo en Windows nativo, WindowsBrowserButton llama a certifica/windows_browser con openBlank sin argumentos. El runner crea InternetExplorer.Application, lo hace visible y navega a about:blank. La disponibilidad depende del equipo. Ningún enlace del SAT se abre automáticamente con este mecanismo.
 
 ## Cómo añadir una función independiente
 
@@ -33,6 +43,12 @@ Cada Procedure lleva un FlowType explícito. Cambiar el orden del catálogo no c
 RequestModel convierte las entradas en Job. LocalServices.validate comprueba la identidad antes de pasar al segundo paso. LocalServices.generate ejecuta la generación y vuelve a validar los datos para proteger también las llamadas externas a la pantalla. Las operaciones de cómputo reciben datos, nunca BuildContext ni controladores de texto.
 
 El modelo descarta sus referencias a los datos de entrada al completar la generación o cerrar la pantalla. Esto no implica borrado seguro de la memoria. Evita guardar datos reales en pruebas, registros o capturas.
+
+## Ventana de Windows
+
+La barra se monta en AppShell por encima del menú y del contenido. El logo y la zona libre permiten arrastrar la ventana y maximizarla con doble clic. La X y el cierre del sistema consultan la misma autorización de salida que la navegación. Si hay una operación en curso se bloquea la salida. Si hay datos o archivos pendientes se pide confirmación.
+
+El adaptador usa la API de compatibilidad de una sola ventana de window_manager 0.7.2. Al actualizar esa dependencia, revisar la disponibilidad de legacy.dart y comprobar el cierre por Alt + F4, el ajuste de ventanas y la restauración desde la barra de tareas. El paquete de Windows debe incluir cnativeapi.dll y native_assets.json.
 
 ## Pruebas
 

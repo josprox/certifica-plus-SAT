@@ -3,22 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../shared/components.dart';
 import '../certifica/presentation/catalog.dart';
-import '../certifica/presentation/request_page.dart';
 import 'hero.dart';
-
-void openProcedure(BuildContext context, Procedure item) {
-  Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => RequestPage(item)));
-}
 
 class HomePage extends StatelessWidget {
   final VoidCallback onCatalog;
-  const HomePage({super.key, required this.onCatalog});
+  final ValueChanged<Procedure> onOpen;
+  const HomePage({super.key, required this.onCatalog, required this.onOpen});
   @override
   Widget build(BuildContext context) => PageBody([
     Text('Inicio', style: context.type.headlineMedium),
     const SizedBox(height: 16),
-    RenewalBanner(onTap: () => openProcedure(context, renewal)),
+    RenewalBanner(onTap: () => onOpen(renewal)),
     const SizedBox(height: 24),
     Row(
       children: [
@@ -32,7 +27,7 @@ class HomePage extends StatelessWidget {
       ],
     ),
     const SizedBox(height: 10),
-    ProcedureList(procedures.where((p) => p != renewal).toList()),
+    ProcedureList(procedures.where((p) => p != renewal).toList(), onOpen),
     const SizedBox(height: 20),
     const Hint(
       'Aplicación independiente en pruebas. Usa datos de prueba. Solo el SAT puede emitir o revocar certificados.',
@@ -42,7 +37,8 @@ class HomePage extends StatelessWidget {
 }
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key});
+  final ValueChanged<Procedure> onOpen;
+  const CatalogPage({super.key, required this.onOpen});
   @override
   State<CatalogPage> createState() => _CatalogPageState();
 }
@@ -97,14 +93,15 @@ class _CatalogPageState extends State<CatalogPage> {
           'No hay coincidencias. Prueba con «sellos», «.ren» o «SAT ID».',
         )
       else
-        ProcedureList(results),
+        ProcedureList(results, widget.onOpen),
     ]);
   }
 }
 
 class ProcedureList extends StatelessWidget {
   final List<Procedure> entries;
-  const ProcedureList(this.entries, {super.key});
+  final ValueChanged<Procedure> onOpen;
+  const ProcedureList(this.entries, this.onOpen, {super.key});
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -172,7 +169,7 @@ class ProcedureList extends StatelessWidget {
                                     ),
                                     clipBehavior: Clip.antiAlias,
                                     child: InkWell(
-                                      onTap: () => openProcedure(context, p),
+                                      onTap: () => onOpen(p),
                                       child: Padding(
                                         padding: EdgeInsets.all(
                                           vertical ? 20 : 16,

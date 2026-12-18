@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
+import 'window.dart';
 
 class Destination {
   final String title;
@@ -10,30 +11,39 @@ class Destination {
 }
 
 class Brand extends StatelessWidget {
-  const Brand({super.key});
+  const Brand({super.key, this.small = false});
+  final bool small;
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       Container(
-        width: 36,
-        height: 36,
+        width: small ? 24 : 36,
+        height: small ? 24 : 36,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [Color(0xff7953de), Color(0xff5225af)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(small ? 7 : 12),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.verified_user_outlined,
           color: Colors.white,
-          size: 23,
+          size: small ? 16 : 23,
         ),
       ),
       const SizedBox(width: 10),
-      Text('Certifica', style: context.type.titleLarge),
+      Text(
+        'Certifica',
+        style: small
+            ? context.type.labelLarge!.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              )
+            : context.type.titleLarge,
+      ),
     ],
   );
 }
@@ -108,39 +118,63 @@ class AppNavigation extends StatelessWidget {
       width: expanded ? 236 : 78,
       child: Column(
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              expanded ? 20 : 0,
-              20,
-              expanded ? 10 : 0,
-              26,
-            ),
-            child: expanded
-                ? Row(
-                    children: [
-                      const Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Brand(),
+          if (useCaption)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (expanded)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 14),
+                        child: Text(
+                          'MENÚ',
+                          style: context.type.labelSmall!.copyWith(
+                            letterSpacing: 1.8,
+                            color: c.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                      button,
-                    ],
-                  )
-                : expandable
-                ? button
-                : Icon(
-                    Icons.verified_user_outlined,
-                    color: c.primary,
-                    size: 30,
-                  ),
-          ),
+                    ),
+                  if (expandable) button,
+                ],
+              ),
+            )
+          else
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                expanded ? 20 : 0,
+                20,
+                expanded ? 10 : 0,
+                26,
+              ),
+              child: expanded
+                  ? Row(
+                      children: [
+                        const Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Brand(),
+                          ),
+                        ),
+                        button,
+                      ],
+                    )
+                  : expandable
+                  ? button
+                  : Icon(
+                      Icons.verified_user_outlined,
+                      color: c.primary,
+                      size: 30,
+                    ),
+            ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               children: [
-                if (expanded)
+                if (expanded && !useCaption)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 0, 12),
                     child: Text(

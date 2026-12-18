@@ -16,6 +16,7 @@ class RequestModel extends TaskModel {
   final FlowType type;
   final LocalServices services;
   Stage stage = Stage.identity;
+  bool canResume = false;
   final _fields = <String, String>{};
   final _branches = [0];
   List<int> get branches => List.unmodifiable(_branches);
@@ -116,6 +117,7 @@ class RequestModel extends TaskModel {
       }
       await services.validate(job);
       if (!active) return;
+      canResume = false;
       stage = Stage.secrets;
       return;
     }
@@ -129,6 +131,7 @@ class RequestModel extends TaskModel {
   });
   void back() {
     if (stage == Stage.secrets && !busy) {
+      canResume = true;
       stage = Stage.identity;
       error = null;
       update();

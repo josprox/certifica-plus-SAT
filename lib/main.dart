@@ -4,7 +4,11 @@ import 'package:flutter/foundation.dart';
 
 import 'app/app.dart';
 
-void main() {
+import 'app/window.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeWindow();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
       'Inter',

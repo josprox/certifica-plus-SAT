@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,12 +32,24 @@ void main() {
       });
     }
 
-    tester.view.physicalSize = const Size(1400, 940);
-    await tester.pumpWidget(RepaintBoundary(key: key, child: const MyApp()));
-    await capture('desktop');
-    await tester.tap(find.byTooltip('Tema oscuro'));
-    await capture('dark');
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      tester.view.physicalSize = const Size(1400, 940);
+      await tester.pumpWidget(RepaintBoundary(key: key, child: const MyApp()));
+      await capture('desktop');
+      await tester.tap(find.text('Renovar e.firma'));
+      await capture('desktop-form');
+      await tester.tap(find.byTooltip('Atrás (Alt + ←)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Tema oscuro'));
+      await capture('dark');
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
     tester.view.physicalSize = const Size(900, 1000);
+    await tester.pumpWidget(RepaintBoundary(key: key, child: const MyApp()));
+    await tester.tap(find.byTooltip('Tema oscuro'));
     await capture('tablet');
     await tester.tap(find.byTooltip('Tema claro'));
     tester.view.physicalSize = const Size(390, 844);
