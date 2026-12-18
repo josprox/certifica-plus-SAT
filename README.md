@@ -2,6 +2,16 @@
 
 Migración experimental e independiente a Flutter de las operaciones locales de Certifica 4.10. Usa datos sintéticos hasta validar interoperabilidad con el SAT. La app no envía archivos ni comprueba revocación, cadena de confianza o elegibilidad fiscal.
 
+## Menú y módulos
+
+El [mapa de arquitectura](docs/arquitectura.md) describe la organización MVVM, las etapas del formulario, los servicios de plataforma y cómo registrar una nueva sección. La aplicación incluye inicio, buscador de trámites, verificación local y ayuda. La tipografía Inter se carga desde los recursos de la aplicación. El tema inicial sigue al sistema y se puede cambiar durante la sesión.
+
+## Alcance de la verificación
+
+No se ha localizado un entorno público de CertiSAT que simule la aceptación de solicitudes de e.firma y sellos. Los [CSD de prueba del Anexo 29](https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo_29_RMF2026-09012026.pdf#page=13) pertenecen al proceso de certificación de CFDI. El [procedimiento de renovación](https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-2-RMF-2026_DOF-28122025.pdf#page=50) dirige al contribuyente a CertiSAT. No presentes archivos sintéticos en ese portal.
+
+En Verificar puedes seleccionar un certificado de e.firma (.cer), una solicitud de e.firma (.req), una renovación (.ren) o un sobre de sellos (.sdg). La comprobación de un .sdg externo valida la firma del sobre y reconoce la cabecera ZIP. No analiza sus solicitudes internas. Los archivos se leen localmente con un máximo de 64 KB por selección. Este proceso no requiere la llave privada.
+
 ## Ejecución
 
 Desde sat_certifica ejecuta `flutter pub get` y `flutter run` con el dispositivo seleccionado. Para navegador usa `flutter run -d chrome`. Sirve la versión web en HTTPS o localhost para disponer de aleatoriedad segura. La app no requiere JVM, ejecutables externos ni servidor de firma.

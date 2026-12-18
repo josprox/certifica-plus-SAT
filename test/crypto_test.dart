@@ -5,7 +5,8 @@ import 'package:sat_certifica/core/crypto/certifica.dart';
 import 'package:sat_certifica/core/crypto/der.dart';
 import 'package:sat_certifica/core/crypto/keys.dart';
 import 'package:sat_certifica/core/validators/rules.dart';
-import 'package:sat_certifica/features/solicitud.dart';
+import 'package:sat_certifica/features/certifica/domain/request.dart';
+import 'package:sat_certifica/features/certifica/application/generate.dart';
 
 void main() {
   test('Rutas de renovación y límites de vigencia', () {

@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:sat_certifica/core/crypto/certifica.dart';
 import 'package:sat_certifica/core/crypto/keys.dart';
 
-import 'package:sat_certifica/features/solicitud.dart';
+import 'package:sat_certifica/features/certifica/domain/request.dart';
+import 'package:sat_certifica/features/certifica/application/generate.dart';
 
 void main() {
   final dir = Directory('build/ref');

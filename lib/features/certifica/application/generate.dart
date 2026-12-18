@@ -1,56 +1,24 @@
 import 'dart:convert';
 
-import 'package:archive/archive.dart';
+import '../domain/request.dart';
+import 'bundle.dart';
 
-import '../core/crypto/certifica.dart';
-import '../core/crypto/der.dart';
-import '../core/crypto/keys.dart';
-import '../core/crypto/verify.dart';
-import '../core/validators/rules.dart';
+import '../../../core/crypto/certifica.dart';
+import '../../../core/crypto/der.dart';
+import '../../../core/crypto/keys.dart';
+import '../../../core/crypto/verify.dart';
+import '../../../core/validators/rules.dart';
 
-enum FlowType { alta, renovar, moral, sellos, enviar, revocar, satId }
-
-typedef Branch = ({String name, String password, String confirmation});
-typedef Outputs = Map<String, Bytes>;
-Bytes bundle(Outputs files) {
-  final archive = Archive();
-  files.forEach((name, data) => archive.addFile(ArchiveFile.bytes(name, data)));
-  return ZipEncoder().encodeBytes(archive);
-}
-
-class Job {
-  final FlowType type;
-  final String rfc,
-      curp,
-      representative,
-      mail,
-      password,
-      confirmation,
-      current,
-      hint,
-      secondHint;
-  final Bytes? certificate, signer, privateKey;
-  final List<Branch> branches;
-  const Job(
-    this.type, {
-    this.rfc = '',
-    this.curp = '',
-    this.representative = '',
-    this.mail = '',
-    this.password = '',
-    this.confirmation = '',
-    this.current = '',
-    this.hint = '',
-    this.secondHint = '',
-    this.certificate,
-    this.signer,
-    this.privateKey,
-    this.branches = const [],
-  });
-  Outputs run() {
-    final seals = type == FlowType.sellos,
-        first = type == FlowType.alta || type == FlowType.satId,
-        legal = type == FlowType.moral;
+// La misma validación se ejecuta al avanzar en la interfaz y al procesar la solicitud.
+extension RequestActions on Job {
+  ({
+    Certificate? owner,
+    Certificate? signing,
+    String tax,
+    String personal,
+    String rep,
+  })
+  validateIdentity() {
     require(
       first || seals || legal || type == FlowType.renovar,
       'Trámite en CertiSAT.',
@@ -92,29 +60,6 @@ class Job {
       !legal || tax.length == 12,
       'El titular debe ser una persona moral.',
     );
-    if (seals) {
-      validateBranches(branches.map((b) => b.name).toList());
-      for (final b in branches) {
-        validatePassword(b.password, b.confirmation);
-      }
-      require(
-        owner!.name.isNotEmpty,
-        'El certificado no contiene el nombre del titular.',
-      );
-    } else {
-      require(validEmail(mail), 'Revisa el correo electrónico.');
-      validatePassword(password, confirmation);
-      require(
-        secondHint.isEmpty || hint.isNotEmpty && hint != secondHint,
-        'Escribe primero la pista 1 y utiliza pistas diferentes.',
-      );
-      for (final h in [hint, secondHint]) {
-        require(
-          !h.toLowerCase().contains(password.toLowerCase()),
-          'La pista no puede contener la contraseña.',
-        );
-      }
-    }
     require(
       !legal || signer != null,
       'Selecciona el certificado del representante legal.',
@@ -135,6 +80,46 @@ class Job {
       first || privateKey != null && current.isNotEmpty,
       'Selecciona la llave .key e ingresa su contraseña actual.',
     );
+    if (!seals) require(validEmail(mail), 'Revisa el correo electrónico.');
+    return (
+      owner: owner,
+      signing: signing,
+      tax: tax,
+      personal: personal,
+      rep: rep,
+    );
+  }
+
+  void validateSecrets() {
+    if (seals) {
+      validateBranches(branches.map((b) => b.name).toList());
+      for (final b in branches) {
+        validatePassword(b.password, b.confirmation);
+      }
+    } else {
+      validatePassword(password, confirmation);
+      require(
+        secondHint.isEmpty || hint.isNotEmpty && hint != secondHint,
+        'Escribe primero la pista 1 y utiliza pistas diferentes.',
+      );
+      for (final h in [hint, secondHint]) {
+        require(
+          !h.toLowerCase().contains(password.toLowerCase()),
+          'La pista no puede contener la contraseña.',
+        );
+      }
+    }
+  }
+
+  Outputs run() {
+    final (:owner, :signing, :tax, :personal, :rep) = validateIdentity();
+    validateSecrets();
+    if (seals) {
+      require(
+        owner!.name.isNotEmpty,
+        'El certificado no contiene el nombre del titular.',
+      );
+    }
     final original = first ? null : decryptKey(privateKey!, current);
     if (original != null) signing!.matchKey(original);
     final now = DateTime.now(), suffix = '${tax}_${stamp(now)}';
@@ -189,6 +174,14 @@ class Job {
       }
     }
     return result;
+  }
+}
+
+void checkIdentity(Job job) {
+  final identity = job.validateIdentity();
+  if (!job.first) {
+    final key = decryptKey(job.privateKey!, job.current);
+    identity.signing!.matchKey(key);
   }
 }
 
