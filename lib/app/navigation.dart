@@ -79,6 +79,9 @@ class AppNavigation extends StatelessWidget {
                 labelTextStyle: WidgetStatePropertyAll(
                   context.type.labelMedium!.copyWith(
                     fontWeight: FontWeight.w600,
+                    fontSize: MediaQuery.sizeOf(context).width < 430
+                        ? 10
+                        : null,
                   ),
                 ),
               ),

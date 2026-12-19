@@ -43,6 +43,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Tema oscuro'));
       await capture('dark');
+      await tester.tap(find.text('CFDI'));
+      await capture('cfdi-desktop');
+      await tester.tap(find.byKey(const ValueKey('cfdi-environment')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ejemplo vigente'));
+      await capture('sandbox-desktop');
+      await tester.tap(find.text('Datos'));
+      await capture('data-desktop');
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
@@ -56,5 +64,11 @@ void main() {
     await capture('mobile');
     await tester.tap(find.text('Renovar e.firma'));
     await capture('form');
+    await tester.tap(find.text('CFDI'));
+    await capture('cfdi-mobile');
+    await tester.tap(find.byKey(const ValueKey('cfdi-environment')));
+    await capture('sandbox-mobile');
+    await tester.tap(find.text('Datos'));
+    await capture('data-mobile');
   });
 }

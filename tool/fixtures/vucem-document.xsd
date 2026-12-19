@@ -1,0 +1,192 @@
+<?xml version='1.0' encoding='UTF-8'?><!-- Published by JAX-WS RI at http://jax-ws.dev.java.net. RI's version is Oracle JAX-WS 2.1.5. --><schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://www.ventanillaunica.gob.mx/ConsultarEdocument/" xmlns:comun="http://www.ventanillaunica.gob.mx/cove/ws/oxml/" targetNamespace="http://www.ventanillaunica.gob.mx/ConsultarEdocument/" elementFormDefault="qualified">
+
+	<import schemaLocation="https://www.ventanillaunica.gob.mx:443/ventanilla/ConsultarEdocumentService?xsd=2" namespace="http://www.ventanillaunica.gob.mx/cove/ws/oxml/"/>
+
+	<complexType name="ConsultarEdocumentRequestType">
+		<sequence>
+			<element name="firmaElectronica" type="comun:FirmaElectronica" minOccurs="1" maxOccurs="1" nillable="false">
+			</element>
+			<element name="criterioBusqueda" type="tns:CriterioBusqueda" minOccurs="1" maxOccurs="1" nillable="false">
+			</element>
+		</sequence>
+	</complexType>
+
+	<complexType name="ConsultarEdocumentResponseType">
+		<sequence>
+            <element name="mensaje" type="string"/>
+            <element name="contieneError" type="boolean"/>
+			<element name="errores" type="tns:ArrayOfError"/>
+			<element name="resultadoBusqueda" type="tns:ResultadoBusqueda">
+			</element>
+		</sequence>
+	</complexType>
+
+	<complexType name="CriterioBusqueda">
+		<sequence>
+			<element name="eDocument" type="string" minOccurs="1" maxOccurs="1" nillable="false">
+			</element>
+			<element name="numeroAdenda" type="string" minOccurs="0" maxOccurs="1" nillable="true">
+			</element>
+		</sequence>
+	</complexType>
+
+	<complexType name="Cove">
+		<sequence>
+			<element name="eDocument" type="string"/>
+			<element name="tipoOperacion" type="string"/>
+			<element name="numeroFacturaRelacionFacturas" type="string"/>
+            <element name="relacionFacturas" type="string"/>
+			<element name="automotriz" type="string"/>
+			<element name="fechaExpedicion" type="date"/>
+			<element name="tipoFigura" type="string"/>
+			<element name="patentesAduanales" type="tns:ArrayOfPatenteAduanal">
+			</element>
+			<element name="rfcsConsulta" type="tns:ArrayOfRfcConsulta">
+			</element>
+			<element name="observaciones" type="string"/>
+			<element name="facturas" type="tns:ArrayOfFactura"/>
+			<element name="emisor" type="tns:PersonaCove"/>
+			<element name="destinatario" type="tns:PersonaCove"/>
+		</sequence>
+	</complexType>
+
+	<complexType name="Adenda">
+    	<complexContent>
+    		<extension base="tns:Cove">
+    			<sequence>
+    				<element name="numeroAdenda" type="string"/>
+    			</sequence>
+    		</extension>
+    	</complexContent>
+    </complexType>
+
+	<complexType name="Factura">
+		<sequence>
+            <element name="certificadoOrigen" type="int"/>
+            <element name="numeroExportadorConfiable" type="string"/>
+            <element name="subdivision" type="int"/>
+            <element name="numeroFactura" type="string"/>
+			<element name="emisor" type="tns:PersonaCove"/>
+			<element name="destinatario" type="tns:PersonaCove"/>
+			<element name="mercancias" type="tns:ArrayOfMercancia"/>
+		</sequence>
+	</complexType>
+	
+    <complexType name="ArrayOfFactura">
+    	<sequence>
+    		<element name="factura" type="tns:Factura" maxOccurs="unbounded" minOccurs="1"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="MercanciaCove">
+    	<sequence>
+    		<element name="descripcionGenerica" type="string"/>
+    		<element name="claveUnidadMedida" type="string"/>
+            <element name="tipoMoneda" type="string"/>
+            <element name="cantidad" type="decimal"/>
+    		<element name="valorUnitario" type="decimal"/>
+    		<element name="valorTotal" type="decimal"/>
+    		<element name="valorDolares" type="decimal"/>
+    		<element name="descripcionesEspecificas" type="tns:ArrayOfDetalleMercancia"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="DetalleMercancia">
+    	<sequence>
+    		<element name="marca" type="string"/>
+    		<element name="modelo" type="string"/>
+    		<element name="subModelo" type="string"/>
+    		<element name="numeroSerie" type="string"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="ArrayOfDetalleMercancia">
+    	<sequence>
+    		<element name="descripcionEspecifica" type="tns:DetalleMercancia" minOccurs="0" maxOccurs="unbounded"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="ResultadoBusqueda">
+    	<sequence>
+    		<element name="cove" type="tns:Cove"/>
+    		<element name="adenda" type="tns:Adenda"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="ArrayOfMercancia">
+    	<sequence>
+    		<element name="mercancia" type="tns:MercanciaCove" minOccurs="1" maxOccurs="unbounded"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="ArrayOfPatenteAduanal">
+    	<sequence>
+    		<element name="patenteAduanal" type="string" minOccurs="0" maxOccurs="unbounded"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="ArrayOfRfcConsulta">
+    	<sequence>
+    		<element name="rfcConsulta" type="string" minOccurs="0" maxOccurs="unbounded"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="PersonaCove">
+    	<sequence>
+    		<element name="tipoIdentificador" type="int"/>
+    		<element name="identificacion" type="string"/>
+    		<element name="apellidoPaterno" type="string"/>
+    		<element name="apellidoMaterno" type="string"/>
+    		<element name="nombre" type="string"/>
+    		<element name="domicilio" type="tns:DomicilioCove"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="DomicilioCove">
+    	<sequence>
+    		<element name="calle" type="string"/>
+    		<element name="numeroExterior" type="string"/>
+    		<element name="numeroInterior" type="string"/>
+    		<element name="colonia" type="string"/>
+    		<element name="localidad" type="string"/>
+    		<element name="municipio" type="string"/>
+    		<element name="entidadFederativa" type="string"/>
+    		<element name="pais" type="string"/>
+    		<element name="codigoPostal" type="string"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="ArrayOfError">
+    	<sequence>
+    		<element name="error" type="string" maxOccurs="unbounded" minOccurs="0"/>
+    	</sequence>
+    </complexType>
+
+    <complexType name="RespuestaConsulta">
+    	<sequence>
+    		<element name="contieneError" type="boolean"/>
+    		<element name="errores" type="tns:ArrayOfError"/>
+    		<element name="resultado" type="tns:ResultadoBusqueda"/>
+    	</sequence>
+    </complexType>
+
+    
+    
+	<element name="ConsultarEdocumentRequest" nillable="false">
+		<complexType>
+			<sequence>
+				<element name="request" type="tns:ConsultarEdocumentRequestType"/>
+			</sequence>
+		</complexType>
+	</element>
+	
+	<element name="ConsultarEdocumentResponse" nillable="false">
+		<complexType>
+			<sequence>
+				<element name="response" type="tns:ConsultarEdocumentResponseType"/>
+			</sequence>
+		</complexType>
+	</element>
+
+    
+</schema>

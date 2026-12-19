@@ -15,7 +15,8 @@ String stamp(DateTime t) => t
     .replaceAll(RegExp('[-:]'), '')
     .replaceFirst('T', '_');
 
-class Certificate {
+class PublicCertificate {
+  late final String number;
   final Bytes raw;
   final Map<String, String> subject = {};
   late final Bytes issuerAndSerial, spki;
@@ -38,10 +39,13 @@ class Certificate {
     return DateTime.parse('${s.substring(0, 8)}T${s.substring(8)}');
   }
 
-  Certificate(this.raw) {
+  PublicCertificate(Bytes raw) : this._read(raw, forSigning: false);
+  PublicCertificate._read(this.raw, {required bool forSigning}) {
     try {
       final fields = Node.parse(raw).children.first.children;
       final i = fields.first.tag == 160 ? 1 : 0;
+      if (fields[i].tag != 2) throw const FormatException();
+      number = ascii.decode(fields[i].value, allowInvalid: true);
       issuerAndSerial = seq([fields[i + 2].raw, fields[i].raw]);
       final validity = fields[i + 3].children;
       start = _date(validity.first);
@@ -58,9 +62,10 @@ class Certificate {
       }
       spki = fields[i + 5].raw;
       if (fields[i + 5].children.first.children.first.id != rsaId ||
-          rfc.isEmpty) {
+          (forSigning && rfc.isEmpty)) {
         throw const FormatException();
       }
+      if (!forSigning) return;
       for (final ext in fields.skip(i + 6).where((e) => e.tag == 163)) {
         for (final entry in ext.children.single.children) {
           final parts = entry.children;
@@ -83,6 +88,11 @@ class Certificate {
       );
     }
   }
+}
+
+class Certificate extends PublicCertificate {
+  Certificate(super.raw) : super._read(forSigning: true);
+
   void matchKey(RSAPrivateKey key) {
     if (base64.encode(publicInfo(key)) != base64.encode(spki)) {
       throw const FormatException('La llave no corresponde al certificado.');

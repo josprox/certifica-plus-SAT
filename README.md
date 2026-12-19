@@ -1,6 +1,8 @@
 # Certifica local
 
-Migración experimental e independiente a Flutter de las operaciones locales de Certifica 4.10. Usa datos sintéticos hasta validar interoperabilidad con el SAT. La app no envía archivos ni comprueba revocación, cadena de confianza o elegibilidad fiscal.
+Aplicación independiente en Flutter para preparar archivos de Certifica 4.10, consultar CFDI y trabajar con datos fiscales. Inicia en producción. Sandbox es opcional para CFDI y Datos. La consulta de estado necesita confirmación. Los formularios y las llaves permanecen en el dispositivo.
+
+Consulta la [matriz de integraciones](docs/integraciones-sat.md) y el [informe de validación](docs/validacion-local.md) antes de distribuir. Las pruebas locales no certifican la aceptación de trámites, el estado de revocación ni la cadena de confianza. No se incluyen credenciales o servicios de PAC.
 
 ## Menú y módulos
 
@@ -14,7 +16,7 @@ En Verificar puedes seleccionar un certificado de e.firma (.cer), una solicitud 
 
 ## Ejecución
 
-Desde sat_certifica ejecuta `flutter pub get` y `flutter run` con el dispositivo seleccionado. Para navegador usa `flutter run -d chrome`. Sirve la versión web en HTTPS o localhost para disponer de aleatoriedad segura. La app no requiere JVM, ejecutables externos ni servidor de firma.
+Desde sat_certifica ejecuta `flutter pub get` y `flutter run` con el dispositivo seleccionado. Para navegador usa `flutter run -d chrome`. Para distribución usa `flutter build web --release --no-web-resources-cdn` y conserva el directorio de CanvasKit. La comprobación opcional `python -X utf8 tool/browser_smoke.py` requiere Playwright y Chrome en la máquina de desarrollo y usa un servidor temporal de bucle local. Sirve la versión web en HTTPS o localhost para disponer de aleatoriedad segura. La app no requiere JVM, ejecutables externos ni servidor de firma.
 
 La misma pantalla y el mismo código Dart funcionan como base para Android, iOS, Windows, macOS, Linux y web. El formulario usa compute para ejecutar la operación en un isolate en plataformas nativas. En web compute utiliza el hilo principal y generar varias llaves puede pausar la interfaz. Los selectores leen bytes y guardan cada archivo o un ZIP de descarga. Ese ZIP contiene las llaves cifradas y las pistas en claro si se escribieron. No lo presentes como solicitud.
 

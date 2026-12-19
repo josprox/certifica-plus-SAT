@@ -17,6 +17,8 @@ La aplicación organiza las funciones en módulos. Los flujos con estado usan MV
 | features/certifica/data | Acceso a archivos, ejecución con compute y apertura explícita de portales |
 | features/certifica/presentation | Catálogo, RequestModel, pantalla y componentes de cada etapa |
 | features/home | Inicio, buscador, tarjetas y dibujo vectorial |
+| features/cfdi | Lectura local, consulta SOAP y reproducción sin conexión |
+| features/public_data | Listados, lotes, certificados públicos y simulación de paquetes |
 | features/verify | Vista y modelo de comprobación local |
 | features/help | Preguntas y enlaces oficiales |
 | shared | Componentes de presentación y ciclo de tareas en segundo plano |
@@ -58,3 +60,10 @@ El adaptador usa la API de compatibilidad de una sola ventana de window_manager 
 - `pwsh -File tool/pruebas.ps1` contrasta los archivos de prueba con las clases de la exportación y OpenSSL. Solo se necesita Java para esta prueba de interoperabilidad.
 
 Las vistas de ejemplo cubren escritorio, tableta y móvil simulados. Una compilación correcta no equivale a una prueba física en cada plataforma.
+
+## Auditoría y datos fiscales
+
+- features/audit/domain interpreta las reglas portables de cadena original y de esquema. El módulo de borradores crea XML y, en la ruta de prueba, genera una llave efímera. AuditModel y DraftModel coordinan los recursos y tareas fuera de los widgets.
+- features/public_data/domain contiene el lector acotado de paquetes, la conciliación, los resúmenes por periodo, las bases de DIOT y los formatos SUA. Los adaptadores de red usan destinos fijos en data. Los modelos de presentación reciben los archivos seleccionados y gestionan tareas cancelables.
+- features/cfdi mantiene el seguimiento en memoria de la consulta actual. El cambio de documento o ambiente invalida las respuestas pendientes. Los temporizadores se cancelan al cerrar su modelo.
+- Para actualizar las reglas se usan los scripts de desarrollo de tool. Consultar las comprobaciones de integraciones-sat.md antes de distribuir nuevos recursos. La aplicación no necesita Python, Java ni OpenSSL instalados.

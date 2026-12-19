@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.ventanillaunica.gob.mx/pedimentos/ws/oxml/consultarpartida"
+	xmlns:tns="http://www.ventanillaunica.gob.mx/pedimentos/ws/oxml/consultarpartida"
+	xmlns:comun="http://www.ventanillaunica.gob.mx/pedimentos/ws/oxml/comunes"
+	xmlns:base="http://www.ventanillaunica.gob.mx/common/ws/oxml/respuesta"
+	elementFormDefault="qualified">
+
+
+	<xsd:import
+		namespace="http://www.ventanillaunica.gob.mx/pedimentos/ws/oxml/comunes"
+		schemaLocation="../comunes/comunes.xsd" />
+
+	<xsd:import
+		namespace="http://www.ventanillaunica.gob.mx/common/ws/oxml/respuesta"
+		schemaLocation="../../../../../../common/ws/xsds/comunes.xsd" />
+
+	<xsd:complexType name="PeticionPartida">
+		<xsd:annotation>
+			<xsd:documentation>Peticion del servicio
+			</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="comun:PeticionPedimento">
+				<xsd:sequence>
+					<xsd:element name="numeroOperacion" type="xsd:long"
+						minOccurs="1" nillable="false" />
+					<xsd:element name="numeroPartida" type="xsd:int"
+						minOccurs="1" nillable="false" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="ConsultarPartidaPeticion">
+		<xsd:sequence>
+			<xsd:element name="peticion" type="tns:PeticionPartida" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="ConsultarPartidaRespuesta">
+		<xsd:complexContent>
+			<xsd:extension base="base:RespuestaBase">
+				<xsd:sequence>
+					<xsd:element name="partida" type="comun:Partida" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:element name="consultarPartidaPeticion" type="tns:ConsultarPartidaPeticion" />
+	<xsd:element name="consultarPartidaRespuesta" type="tns:ConsultarPartidaRespuesta" />
+
+</xsd:schema>

@@ -147,10 +147,12 @@ extension RequestActions on Job {
           requests['${base}s.req']!,
         );
       }
+      final archive = bundle(requests);
+      verifySealRequests(archive, tax);
       result['CSD_$suffix.sdg'] = checkedEnvelope(
         signing!,
         original!,
-        bundle(requests),
+        archive,
         now,
       );
     } else {

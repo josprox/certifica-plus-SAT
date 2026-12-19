@@ -4,9 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../features/certifica/presentation/catalog.dart';
 import '../features/certifica/presentation/request_model.dart';
 import '../features/certifica/presentation/request_page.dart';
+import '../features/cfdi/domain/environment.dart';
+import '../features/cfdi/presentation/cfdi_page.dart';
+import '../features/public_data/presentation/data_page.dart';
 import '../features/home/home_page.dart';
 import '../features/verify/verification_page.dart';
 import '../features/help/help_page.dart';
+import '../shared/capture_guard.dart';
 import 'history.dart';
 import 'history_bar.dart';
 import 'navigation.dart';
@@ -23,8 +27,45 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell>
     with SingleTickerProviderStateMixin {
   final history = NavigationHistory();
+  final capture = CaptureGuard();
   bool collapsed = false, confirming = false;
   RequestModel? request;
+  CfdiEnvironment environment = CfdiEnvironment.production;
+
+  Future<void> switchEnvironment(bool sandbox) async {
+    if (busy) return;
+    if (capture.dirty && !await capture.confirm(context)) return;
+    if (!mounted) return;
+    if (!sandbox) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('¿Usar el SAT en producción?'),
+          content: const Text(
+            'Se borrarán los datos temporales de CFDI y Datos. Las siguientes consultas de CFDI irán al SAT cuando pulses Consultar. Los trámites de e.firma no cambian.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Volver'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Usar producción'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+    }
+    capture.clear();
+    setState(
+      () => environment = sandbox
+          ? CfdiEnvironment.sandbox
+          : CfdiEnvironment.production,
+    );
+  }
+
   late final animation = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 180),
@@ -51,6 +92,22 @@ class _AppShellState extends State<AppShell>
       Icons.fact_check_outlined,
       Icons.fact_check_rounded,
       () => const VerificationPage(),
+    ),
+    Destination(
+      'CFDI',
+      Icons.receipt_long_outlined,
+      Icons.receipt_long,
+      () => CfdiPage(key: ValueKey(environment), environment: environment),
+    ),
+    Destination(
+      'Datos',
+      Icons.folder_outlined,
+      Icons.folder,
+      () => DataPage(
+        capture: capture,
+        key: ValueKey(environment),
+        sandbox: environment == CfdiEnvironment.sandbox,
+      ),
     ),
     Destination(
       'Ayuda',
@@ -128,7 +185,7 @@ class _AppShellState extends State<AppShell>
   Future<bool> mayClose() async {
     if (busy || ModalRoute.of(context)?.isCurrent != true) return false;
     final current = request;
-    if (current == null || !current.dirty) return true;
+    if (current == null || !current.dirty) return capture.confirm(context);
     confirming = true;
     try {
       return await confirmExit(context, current) && mounted;
@@ -140,7 +197,8 @@ class _AppShellState extends State<AppShell>
   Future<void> change(VoidCallback move, {bool reverse = false}) async {
     if (busy) return;
     final current = request;
-    if (current != null && current.dirty && !await mayClose()) return;
+    if ((capture.dirty || current?.dirty == true) && !await mayClose()) return;
+    capture.clear();
     if (!mounted) return;
     FocusManager.instance.primaryFocus?.unfocus();
     current?.dispose();
@@ -152,6 +210,8 @@ class _AppShellState extends State<AppShell>
         : (RequestModel(item.id)..addListener(refresh));
     // Mantén búsqueda y desplazamiento, pero no los datos del verificador.
     if (location.section != 2) visited.remove(2);
+    if (location.section != 3) visited.remove(3);
+    if (location.section != 4) visited.remove(4);
     if (item == null) visited.add(location.section);
     direction = reverse ? -1 : 1;
     refresh();
@@ -205,6 +265,8 @@ class _AppShellState extends State<AppShell>
       toggle: () => setState(() => collapsed = !collapsed),
     );
     final bar = HistoryBar(
+      sandbox: environment == CfdiEnvironment.sandbox,
+      onSandbox: switchEnvironment,
       mayClose: mayClose,
       back: canBack ? back : null,
       forward: canForward ? forward : null,

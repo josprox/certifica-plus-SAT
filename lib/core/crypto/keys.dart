@@ -173,22 +173,7 @@ RSAPrivateKey _decrypt(Bytes input, Bytes encoded) {
       cipher.first.id,
       prf.endsWith('.9'),
     );
-    final info = Node.parse(plain).children;
-    if (info[1].children.first.id != rsaId) throw const FormatException();
-    final key = Node.parse(info[2].value).children
-        .map((n) => n.integer)
-        .toList();
-    if (key.length != 9 ||
-        key[1] != key[4] * key[5] ||
-        key[1].bitLength > 4096) {
-      throw const FormatException();
-    }
-    final a = key[4] - BigInt.one, b = key[5] - BigInt.one;
-    if (key[2] != BigInt.from(65537) ||
-        (key[2] * key[3]) % (a * b ~/ a.gcd(b)) != BigInt.one) {
-      throw const FormatException();
-    }
-    return RSAPrivateKey(key[1], key[2].modInverse(a * b), key[4], key[5]);
+    return parsePrivateKey(plain);
   } catch (_) {
     throw const FormatException(
       'Contraseña incorrecta o llave PKCS#8 no compatible.',
@@ -196,4 +181,20 @@ RSAPrivateKey _decrypt(Bytes input, Bytes encoded) {
   } finally {
     plain?.fillRange(0, plain.length, 0);
   }
+}
+
+// The caller owns the temporary cleartext buffer and clears it after parsing.
+RSAPrivateKey parsePrivateKey(Bytes plain) {
+  final info = Node.parse(plain).children;
+  if (info[1].children.first.id != rsaId) throw const FormatException();
+  final key = Node.parse(info[2].value).children.map((n) => n.integer).toList();
+  if (key.length != 9 || key[1] != key[4] * key[5] || key[1].bitLength > 4096) {
+    throw const FormatException();
+  }
+  final a = key[4] - BigInt.one, b = key[5] - BigInt.one;
+  if (key[2] != BigInt.from(65537) ||
+      (key[2] * key[3]) % (a * b ~/ a.gcd(b)) != BigInt.one) {
+    throw const FormatException();
+  }
+  return RSAPrivateKey(key[1], key[2].modInverse(a * b), key[4], key[5]);
 }

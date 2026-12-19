@@ -6,6 +6,22 @@ import '../certifica/data/services.dart';
 
 const answers = [
   (
+    '¿Qué cambia al activar Sandbox?',
+    'El switch afecta a CFDI y Datos. En Datos activa ejemplos locales sin envíos. Cada inicio abre en producción con el SAT. Activa Sandbox para consultar en SW Sapien. En web puedes reproducir respuestas guardadas. Al cambiar de ambiente se quita la factura. CertiSAT, SAT ID y los demás enlaces oficiales siempre abren sitios reales.',
+  ),
+  (
+    '¿Qué datos se envían al consultar un CFDI?',
+    'Al seleccionar el XML solo se lee en el dispositivo. En producción, al confirmar la consulta se envían ambos RFC, el total, el folio fiscal y los últimos ocho caracteres del sello. En la versión web se abre el verificador oficial sin transferir datos. La consulta de estado no valida la firma del XML.',
+  ),
+  (
+    '¿Qué puedo hacer en producción?',
+    'En CFDI puedes consultar el estado de una factura. En Datos puedes revisar sellos, cruzar listados, conciliar archivos y preparar borradores de CFDI, cancelación, DIOT y SUA. Guardar un borrador no timbra ni cancela facturas. Revisa los resultados antes de usarlos en una declaración.',
+  ),
+  (
+    '¿Se conservan mis datos al salir?',
+    'Las capturas de Datos se mantienen en memoria durante el uso de la herramienta. Guarda los archivos antes de cambiar de sección. El cierre forzado o la recarga del navegador pueden descartar la captura.',
+  ),
+  (
     '¿Qué tipo de renovación necesito?',
     'Si tu e.firma sigue vigente, usa Renovar e.firma. Si venció hace un año o menos, revisa SAT ID para personas físicas mayores de edad o Persona moral si conservas al mismo representante legal. Para otros casos consulta al SAT.',
   ),
@@ -23,7 +39,7 @@ const answers = [
   ),
   (
     '¿Es una aplicación del SAT?',
-    'Es un proyecto independiente en pruebas. Para realizar un trámite real utiliza las herramientas oficiales. Abrir un enlace externo no envía tus archivos.',
+    'Certifica es una aplicación independiente. Prepara y revisa archivos localmente. El trámite se completa en el portal oficial. La aceptación de los archivos de renovación en producción todavía no se ha comprobado.',
   ),
 ];
 

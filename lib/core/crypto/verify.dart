@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:archive/archive.dart' show ZipDecoder, getCrc32;
 import 'package:crypto/crypto.dart';
 import 'package:pointycastle/export.dart';
 
@@ -16,7 +17,12 @@ void _check(bool condition) {
 }
 
 bool _same(List<int> a, List<int> b) => base64.encode(a) == base64.encode(b);
-void _verify(Bytes spki, Bytes data, Bytes signature) {
+void _verify(
+  Bytes spki,
+  Bytes data,
+  Bytes signature, {
+  bool useSha256 = false,
+}) {
   final info = Node.parse(spki).children;
   _check(
     info.first.children.first.id == rsaId &&
@@ -31,12 +37,58 @@ void _verify(Bytes spki, Bytes data, Bytes signature) {
         n.bitLength <= 4096 &&
         e == BigInt.from(65537),
   );
-  final verifier = RSASigner(SHA1Digest(), '06052b0e03021a')
-    ..init(false, PublicKeyParameter<RSAPublicKey>(RSAPublicKey(n, e)));
+  final verifier =
+      (useSha256
+            ? RSASigner(SHA256Digest(), '0609608648016503040201')
+            : RSASigner(SHA1Digest(), '06052b0e03021a'))
+        ..init(false, PublicKeyParameter<RSAPublicKey>(RSAPublicKey(n, e)));
   _check(verifier.verifySignature(data, RSASignature(signature)));
 }
 
-String verifyRequest(Bytes csr, {Bytes? publicKey}) {
+/// Only checks the issuer DN and the SHA256/RSA signature of one certificate.
+/// It does not perform trust path, purpose, expiry or revocation checks.
+bool signedByReference(PublicCertificate leaf, PublicCertificate issuer) {
+  final parts = Node.parse(leaf.raw).children;
+  final tbs = parts.first.children;
+  final start = tbs.first.tag == 160 ? 1 : 0;
+  final ca = Node.parse(issuer.raw).children.first.children;
+  final subject = ca[ca.first.tag == 160 ? 5 : 4];
+  if (!_same(tbs[start + 2].raw, subject.raw)) {
+    return false;
+  }
+  _check(
+    parts.length == 3 &&
+        parts.first.tag == 48 &&
+        parts[1].children.first.id == '1.2.840.113549.1.1.11' &&
+        _same(parts[1].raw, tbs[start + 1].raw) &&
+        parts.last.tag == 3 &&
+        parts.last.value.first == 0,
+  );
+  _verify(
+    issuer.spki,
+    parts.first.raw,
+    parts.last.value.sublist(1),
+    useSha256: true,
+  );
+  return true;
+}
+
+void verifyDigitalSeal(
+  PublicCertificate certificate,
+  String original,
+  String signature,
+) {
+  _verify(
+    certificate.spki,
+    utf8.encode(original),
+    base64.decode(signature.replaceAll(RegExp(r'\s'), '')),
+    useSha256: true,
+  );
+}
+
+enum RequestKind { identity, seal }
+
+String verifyRequest(Bytes csr, {Bytes? publicKey, RequestKind? expected}) {
   final parts = Node.parse(csr).children;
   final info = parts.first.children;
   _check(
@@ -56,10 +108,22 @@ String verifyRequest(Bytes csr, {Bytes? publicKey}) {
       .map((set) => set.children.single.children)
       .toList();
   _check(subject.first.first.id == uid && subject[1].first.id == serial);
-  if (publicKey == null) {
-    _check(subject.length == 3 && subject.last.first.id == email);
+  final identity = latin1.decode(subject.first.last.value);
+  if (subject.length == 3) {
+    _check(expected != RequestKind.seal && subject.last.first.id == email);
+  } else {
+    final length = identity.split('/').first.trim().length;
+    _check(
+      expected != RequestKind.identity &&
+          subject.length == 4 &&
+          (length == 12 || length == 13) &&
+          subject[2].first.id == (length == 12 ? '2.5.4.10' : '2.5.4.3') &&
+          subject[2].last.value.isNotEmpty &&
+          subject[3].first.id == '2.5.4.11' &&
+          subject[3].last.value.isNotEmpty,
+    );
   }
-  return latin1.decode(subject.first.last.value);
+  return identity;
 }
 
 Bytes checkedKey(RSAPrivateKey key, String password, Bytes request) {
@@ -169,11 +233,57 @@ Bytes checkedEnvelope(
   return output;
 }
 
+int verifySealRequests(Bytes payload, String signerRfc) {
+  _check(
+    payload.length <= 65536 &&
+        payload.length >= 4 &&
+        payload[0] == 80 &&
+        payload[1] == 75 &&
+        payload[2] == 3 &&
+        payload[3] == 4,
+  );
+  final decoder = ZipDecoder();
+  final files = decoder.decodeBytes(payload);
+  _check(
+    files.isNotEmpty &&
+        files.length <= 30 &&
+        decoder.directory.fileHeaders.length == files.length,
+  );
+  final names = <String>{};
+  for (final file in files) {
+    final name = file.name.toLowerCase();
+    _check(
+      file.isFile &&
+          !file.isSymbolicLink &&
+          name.endsWith('.req') &&
+          !name.contains('/') &&
+          !name.contains('\\') &&
+          names.add(name) &&
+          file.size > 0 &&
+          file.size <= 8192,
+    );
+    final csr = file.content;
+    _check(csr.length == file.size && getCrc32(csr) == file.crc32);
+    final identity = verifyRequest(csr, expected: RequestKind.seal);
+    _check(identity.split('/').first.trim() == signerRfc);
+  }
+  return files.length;
+}
+
+String inspectSeals(Bytes input) {
+  final signed = verifyEnvelope(input);
+  final count = verifySealRequests(signed.content, signed.signer.rfc);
+  return 'Firma del sobre correcta. Firmante ${signed.signer.rfc}. Solicitudes internas verificadas: $count. No se consultó al SAT.';
+}
+
 String inspectRenewal(Bytes input) {
   try {
     _check(input.length <= 65536);
     final result = verifyEnvelope(input);
-    final subject = verifyRequest(result.content).split(' / ');
+    final subject = verifyRequest(
+      result.content,
+      expected: RequestKind.identity,
+    ).split(' / ');
     final signer = result.signer.rfc;
     _check(
       subject.first == signer ||

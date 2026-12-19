@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+	xmlns:tns="http://www.ventanillaunica.gob.mx/ventanilla/pedimentos/ws/service/server/consultarpartida/"
+	xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy"
+	xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"
+	xmlns:oxml="http://www.ventanillaunica.gob.mx/pedimentos/ws/oxml/consultarpartida"
+	name="ConsultarPartidaService"
+	targetNamespace="http://www.ventanillaunica.gob.mx/ventanilla/pedimentos/ws/service/server/consultarpartida/">
+	<wsp:Policy wsu:Id="BasicHttpBinding_IReceptorService_policy">
+		<wsp:ExactlyOne>
+			<wsp:All>
+				<sp:TransportBinding
+					xmlns:sp="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy">
+					<wsp:Policy>
+						<sp:TransportToken>
+							<wsp:Policy>
+								<sp:HttpsToken RequireClientCertificate="false" />
+							</wsp:Policy>
+						</sp:TransportToken>
+						<sp:AlgorithmSuite>
+							<wsp:Policy>
+								<sp:Basic256 />
+							</wsp:Policy>
+						</sp:AlgorithmSuite>
+						<sp:Layout>
+							<wsp:Policy>
+								<sp:Lax />
+							</wsp:Policy>
+						</sp:Layout>
+						<sp:IncludeTimestamp />
+					</wsp:Policy>
+				</sp:TransportBinding>
+				<sp:SignedSupportingTokens
+					xmlns:sp="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy">
+					<wsp:Policy>
+						<sp:UsernameToken
+							sp:IncludeToken="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy/IncludeToken/AlwaysToRecipient">
+							<wsp:Policy>
+								<sp:WssUsernameToken10 />
+							</wsp:Policy>
+						</sp:UsernameToken>
+					</wsp:Policy>
+				</sp:SignedSupportingTokens>
+				<sp:Wss10 xmlns:sp="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy">
+					<wsp:Policy>
+						<sp:MustSupportRefKeyIdentifier />
+						<sp:MustSupportRefIssuerSerial />
+					</wsp:Policy>
+				</sp:Wss10>
+			</wsp:All>
+		</wsp:ExactlyOne>
+	</wsp:Policy>
+
+	<wsdl:types>
+		<xsd:schema
+			targetNamespace="http://www.ventanillaunica.gob.mx/ventanilla/pedimentos/ws/service/server/consultarpartida/Imports">
+			<xsd:import
+				namespace="http://www.ventanillaunica.gob.mx/pedimentos/ws/oxml/consultarpartida"
+				schemaLocation="ConsultarPartida.xsd" />
+		</xsd:schema>
+	</wsdl:types>
+	<wsdl:message name="ConsultarPartidaPeticion">
+		<wsdl:part element="oxml:consultarPartidaPeticion" name="peticion" />
+	</wsdl:message>
+	<wsdl:message name="ConsultarPartidaRespuesta">
+		<wsdl:part element="oxml:consultarPartidaRespuesta" name="respuesta" />
+	</wsdl:message>
+	<wsdl:portType name="ConsultarPartidaServicePortType">
+		<wsdl:operation name="consultarPartida">
+			<wsdl:input message="tns:ConsultarPartidaPeticion" />
+			<wsdl:output message="tns:ConsultarPartidaRespuesta" />
+		</wsdl:operation>
+	</wsdl:portType>
+	<wsdl:binding name="ConsultarPartidaServiceWSEndPoint"
+		type="tns:ConsultarPartidaServicePortType">
+		<wsp:PolicyReference xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy"
+			URI="#BasicHttpBinding_IReceptorService_policy" />
+		<soap:binding style="document"
+			transport="http://schemas.xmlsoap.org/soap/http" />
+		<wsdl:operation name="consultarPartida">
+			<soap:operation
+				soapAction="http://www.ventanillaunica.gob.mx/ventanilla/ConsultarPartidaService/consultarPartida" />
+			<wsdl:input>
+				<soap:body use="literal" />
+			</wsdl:input>
+			<wsdl:output>
+				<soap:body use="literal" />
+			</wsdl:output>
+		</wsdl:operation>
+	</wsdl:binding>
+	<wsdl:service name="ConsultarPartidaService">
+		<wsdl:port binding="tns:ConsultarPartidaServiceWSEndPoint"
+			name="ConsultarPartidaServiceWSEndPoint">
+			<soap:address
+				location="http://www.ventanillaunica.gob.mx/ventanilla/ConsultarPartidaService" />
+		</wsdl:port>
+	</wsdl:service>
+</wsdl:definitions>

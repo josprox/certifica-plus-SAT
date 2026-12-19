@@ -8,12 +8,15 @@ import 'windows_browser.dart';
 class HistoryBar extends StatelessWidget {
   final Future<bool> Function() mayClose;
   final VoidCallback? back, forward;
-  final ValueChanged<bool> onTheme;
+  final ValueChanged<bool> onTheme, onSandbox;
+  final bool sandbox;
   const HistoryBar({
     required this.mayClose,
     required this.back,
     required this.forward,
     required this.onTheme,
+    required this.onSandbox,
+    required this.sandbox,
     super.key,
   });
 
@@ -41,16 +44,34 @@ class HistoryBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const WindowsBrowserButton(),
-        if (width > (useCaption ? 800 : 600))
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              'Versión de prueba',
-              style: context.type.labelMedium!.copyWith(
-                color: c.onSurfaceVariant,
+        Tooltip(
+          message: sandbox
+              ? 'CFDI con SW Sapien y Datos en simulación. No modifica CertiSAT.'
+              : 'CFDI y Datos en producción. No modifica CertiSAT.',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (width >= 440 && (!useCaption || width >= 700))
+                Text(
+                  sandbox ? 'Sandbox' : 'Producción',
+                  style: context.type.labelLarge!.copyWith(
+                    color: sandbox ? c.primary : c.onSurface,
+                  ),
+                ),
+              Switch(
+                key: const ValueKey('cfdi-environment'),
+                value: sandbox,
+                thumbIcon: WidgetStatePropertyAll(
+                  Icon(
+                    sandbox ? Icons.science_outlined : Icons.public,
+                    size: 16,
+                  ),
+                ),
+                onChanged: onSandbox,
               ),
-            ),
+            ],
           ),
+        ),
         IconButton(
           tooltip: context.dark ? 'Tema claro' : 'Tema oscuro',
           onPressed: () => onTheme(!context.dark),

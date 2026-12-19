@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pointycastle/export.dart';
 import 'package:sat_certifica/core/crypto/certifica.dart';
 import 'package:sat_certifica/core/crypto/der.dart';
+import 'package:sat_certifica/core/crypto/verify.dart';
+import 'package:sat_certifica/features/certifica/application/bundle.dart';
 import 'package:sat_certifica/core/crypto/keys.dart';
 import 'package:sat_certifica/core/validators/rules.dart';
 import 'package:sat_certifica/features/certifica/domain/request.dart';
@@ -94,6 +96,37 @@ void main() {
     expect(() => decryptKey(encrypted, 'incorrecta'), throwsFormatException);
     final key = decryptKey(encrypted, pass);
     expect(key.modulus!.bitLength, 2048);
+    final seal = request(
+      key,
+      'AAAA010101AA1',
+      'AAAA010101HDFBBB01',
+      '',
+      branch: 'Sucursal',
+      name: 'EJEMPLO',
+    );
+    final package = bundle({'CSD_1.req': seal});
+    expect(verifySealRequests(package, 'AAAA010101AA1'), 1);
+    expect(
+      () => verifySealRequests(package, 'AAAA010101AA2'),
+      throwsFormatException,
+    );
+    expect(
+      () => verifySealRequests(
+        bundle({'CSD.req': outputs.values.last}),
+        'AAAA010101AA1',
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => verifyRequest(seal, expected: RequestKind.identity),
+      throwsFormatException,
+    );
+    final damaged = bytes(seal);
+    damaged.last ^= 1;
+    expect(
+      () => verifySealRequests(bundle({'CSD.req': damaged}), 'AAAA010101AA1'),
+      throwsFormatException,
+    );
     final csr = Node.parse(outputs.values.last).children;
     expect(csr.first.children[2].raw, publicInfo(key));
     final verifier = RSASigner(SHA1Digest(), '06052b0e03021a')

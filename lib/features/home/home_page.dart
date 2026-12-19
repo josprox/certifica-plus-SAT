@@ -30,7 +30,7 @@ class HomePage extends StatelessWidget {
     ProcedureList(procedures.where((p) => p != renewal).toList(), onOpen),
     const SizedBox(height: 20),
     const Hint(
-      'Aplicación independiente en pruebas. Usa datos de prueba. Solo el SAT puede emitir o revocar certificados.',
+      'Aplicación independiente. Los archivos se preparan en tu dispositivo. La aceptación del trámite y la emisión o revocación del certificado corresponden al SAT.',
       icon: Icons.shield_outlined,
     ),
   ]);
